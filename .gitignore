@@ -172,3 +172,6 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# The deployment's own settings beside the script
+qorca.conf
