@@ -1,0 +1,75 @@
+# qorca settings. Copy this file to qorca.conf beside the script, for everyone who uses that copy of qorca, or to
+# ~/.config/qorca/config, for yourself, and fill it in.
+#
+# A flag wins over QORCA_<KEY> in the environment, which wins over ~/.config/qorca/config, which wins over qorca.conf.
+#   [qorca]               the settings
+#   [host PATTERN]        the settings on the machines whose name matches the glob: the host name, $CLUSTER_NAME, or
+#                         inside a Slurm job the cluster's name
+#   [build NAME]          one ORCA build (qorca -v NAME)
+#   [build NAME PATTERN]  a build, or what differs in it, on the machines whose name matches the glob
+# qorca --show-config prints what a run would use.
+
+[qorca]
+# slurm or pbs (Torque)
+scheduler = slurm
+# the build a job uses (-v)
+version = 6.1.1
+
+# resources; an empty value leaves the request out and the scheduler's default applies
+partition =
+# NAME:CORES or NAME:CORES:MEMORY of a node per partition, to refuse what no node holds
+partitions =
+# MPI processes (-p): ORCA's PAL, which qorca then sets in every input; empty: the input's own PAL, else 1
+parallel =
+# CPUs per process (-c)
+cpus = 1
+# memory per CPU (-M): MB, or e.g. 4G
+mem_per_cpu =
+# wall time (-t), in Slurm's format: 30 (minutes), 12:00:00, 2-00:00:00
+walltime =
+nodename =
+# nodes to exclude (Slurm), comma-separated; -x adds to these
+exclude =
+
+# scratch per job; $USER and $JOB_ID are the job's; each input runs in <scratch>/<name>
+scratch = /tmp/$USER/qorca-$JOB_ID
+# files of the input's folder that go into the scratch directory with the input
+copy_in = *.xyz *.pot *.gbw *.hess
+# files the job copies back from the scratch directory, where the run wrote or changed them; * for every file (-f)
+copy_back = *.xyz *.pot *.gbw *.out *.hess *txt
+
+# arrays (--list): inputs per task, tasks at once, the scheduler's largest array
+batch = 1
+throttle =
+array_max = 1000
+
+# GNU time, for the peak memory; empty to run without
+time_command = /usr/bin/time
+sbatch = sbatch
+qsub = qsub
+
+[host login*]
+partition = batch
+partitions = batch:64:256G, long:48:192G
+mem_per_cpu = 4000
+walltime = 2-00:00:00
+scratch = /scratch/$USER/qorca-$JOB_ID
+
+# One section per ORCA build: the ORCA program, the modules that bring its MPI, a label for the job's record, and
+# any environment variables it needs, one 'export NAME = VALUE' line each, set in this order.
+[build 6.1.1]
+orca = /path/to/orca_6_1_1/orca
+modules = gcc/13.2.0 openmpi/5.0.3
+label = ORCA 6.1.1
+
+# a build that only the machines matching the glob have, with an MPI of its own
+[build 5.0.4 login2*]
+orca = /path/to/orca_5_0_4/orca
+export MPI_HOME = /path/to/openmpi-4.1.1
+export PATH = $MPI_HOME/bin:$PATH
+export LD_LIBRARY_PATH = $MPI_HOME/lib:$LD_LIBRARY_PATH
+label = ORCA 5.0.4
+
+# what differs in a build on some machines: this adds one variable to build 6.1.1 there
+[build 6.1.1 login3*]
+export LD_LIBRARY_PATH = /path/to/gcc/lib64:$LD_LIBRARY_PATH
