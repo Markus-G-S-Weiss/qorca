@@ -903,7 +903,6 @@ def generate_job_script(job, args, settings, build, scheduler):
 
     with open(job.script, "w") as handle:
         handle.write("\n".join(lines) + "\n")
-    os.chmod(job.script, 0o755)
 
 
 def submit_job(job, args, settings, scheduler):
